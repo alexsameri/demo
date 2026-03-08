@@ -9,6 +9,7 @@ import Products from "@/pages/Products";
 import Allocator from "@/pages/Allocator";
 import Accounting from "@/pages/Accounting";
 import NotFound from "@/pages/NotFound";
+import ProductionLog from "@/pages/ProductionLog"
 
 const queryClient = new QueryClient();
 
@@ -24,6 +25,7 @@ const App = () => (
             <Route path="/products" element={<Products />} />
             <Route path="/allocator" element={<Allocator />} />
             <Route path="/accounting" element={<Accounting />} />
+            <Route path="/production-log" element={<ProductionLog />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AppLayout>

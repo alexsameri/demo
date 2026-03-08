@@ -2,15 +2,19 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import {
-  LayoutDashboard, Package, FlaskConical, Calculator, Menu, X, Factory
+  LayoutDashboard, Package, FlaskConical, Calculator, Menu, X, Factory, ClipboardListIcon
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import React from 'react';
+import AnimatedThemeToggle from "@/components/ui/animatedthemetoggle";
+import path from "path";
 
 const navItems = [
   { path: "/", label: "Dashboard", icon: LayoutDashboard },
   { path: "/products", label: "Products", icon: Package },
   { path: "/allocator", label: "Material Allocator", icon: FlaskConical },
   { path: "/accounting", label: "Accounting", icon: Calculator },
+  {path: "/production-log", label: "Production Log", icon: ClipboardListIcon}
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -19,6 +23,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex">
+      <div className="absolute top-4 right-4 flex items-center gap-2">
+        <AnimatedThemeToggle />
+      </div>
       {/* Sidebar */}
       <aside className={cn(
         "fixed inset-y-0 left-0 z-50 w-64 bg-sidebar text-sidebar-foreground flex flex-col transition-transform duration-300 lg:translate-x-0",
@@ -30,7 +37,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
           <div>
             <h1 className="font-display text-lg font-bold tracking-tight text-sidebar-foreground">PlastiFlow</h1>
-            <p className="text-xs text-sidebar-foreground/60">Manufacturing ERP</p>
+            <p className="text-xs text-sidebar-foreground/60">Plastic Manufacture</p>
           </div>
         </div>
 
@@ -53,9 +60,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
 
-        <div className="p-4 border-t border-sidebar-border">
-          <p className="text-xs text-sidebar-foreground/40">v1.0 · Mock Data Mode</p>
-        </div>
+        
       </aside>
 
       {/* Overlay */}

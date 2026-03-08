@@ -25,7 +25,7 @@ export default function Dashboard() {
     <div className="space-y-8">
       <div>
         <h1 className="font-display text-3xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-muted-foreground mt-1">Overview of your plastic manufacturing operations</p>
+        <p className="text-muted-foreground mt-1">Operations</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

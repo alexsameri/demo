@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { api, AllocationResult, RawMaterialOption, ProductDetail } from "@/services/api";
 import { Plus, Trash2, FlaskConical } from "lucide-react";
+import { productionLogStore } from "@/stores/productionLogStore";
 
 export default function Allocator() {
   const [materials, setMaterials] = useState<RawMaterialOption[]>([]);
@@ -39,7 +40,29 @@ export default function Allocator() {
       allocations: allocations.map((a) => ({ productId: a.productId, quantity: a.qty })),
     });
     setResult(res);
-  }, [selectedMaterial, totalQuantity, allocations]);
+
+    // Push to production log with reak timestamp
+    const now = new Date().toISOString();
+    const logEntries = res.allocations
+      .filter((a) => a.unitsProduced>0)
+      .map((a) => {
+        const prod = products.find((p) => p.id === a.productId);
+        return {
+          id: `log-${Date.now()}-${a.productId}`,
+          productNmae: a.productName,
+          productImage: a.productImage,
+          category: prod?.category || "Unknown",
+          unitsProduced: a.unitsProduced,
+          materialUsed: a.materialUsed,
+          materialUnit: res.summary.materialUnit,
+          createdAt: now,
+          status: "completed" as const    // come to change to put more
+        };
+      });
+    if (logEntries.length > 0) {
+      productionLogStore.addEntries(logEntries);
+    }
+  }, [selectedMaterial, totalQuantity, allocations, products]);
 
   useEffect(() => {
     if (!loading) calculate();

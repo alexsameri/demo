@@ -58,10 +58,10 @@ DATABASES = {
     }
 }
 
-# 2. Define your Direct MongoDB Connection
-MONGO_URI = os.environ.get('MONGODB_URI', 'mongodb://localhost:27017')
-client = pymongo.MongoClient(MONGO_URI)
-db = client['plastiflow_db'] # This is your direct database handle
+# # 2. Define your Direct MongoDB Connection
+# MONGO_URI = os.environ.get('MONGODB_URI', 'mongodb://localhost:27017')
+# client = pymongo.MongoClient(MONGO_URI)
+# db = client['plastiflow_db'] # This is your direct database handle
 
 # CORS - allow React frontend
 CORS_ALLOW_ALL_ORIGINS = True

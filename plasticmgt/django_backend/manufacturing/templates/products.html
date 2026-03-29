@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-8">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-bold">Products</h1>
+      <p class="text-slate-500 dark:text-slate-400 mt-1">Manage your product catalog</p>
+    </div>
+    <!-- Category filters -->
+    <div class="flex flex-wrap gap-2">
+      <a href="{% url 'page_products' %}" class="px-3 py-1.5 rounded-lg text-sm font-medium transition {% if not active_category %}bg-blue-500 text-white{% else %}bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600{% endif %}">All</a>
+      {% for cat in categories %}
+      <a href="{% url 'page_products' %}?category={{ cat }}" class="px-3 py-1.5 rounded-lg text-sm font-medium transition {% if active_category == cat %}bg-blue-500 text-white{% else %}bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600{% endif %}">{{ cat }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Product grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    {% for p in products %}
+    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 hover:shadow-md transition group">
+      <div class="text-4xl mb-3">{{ p.image }}</div>
+      <h3 class="font-semibold text-lg">{{ p.name }}</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{ p.description }}</p>
+      <div class="mt-4 space-y-2 text-sm">
+        <div class="flex justify-between">
+          <span class="text-slate-500 dark:text-slate-400">Category</span>
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">{{ p.category }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500 dark:text-slate-400">Selling Price</span>
+          <span class="font-semibold">${{ p.selling_price|floatformat:2 }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500 dark:text-slate-400">Material/Unit</span>
+          <span>{{ p.material_per_unit|floatformat:2 }} kg</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500 dark:text-slate-400">Total Cost</span>
+          <span>${{ p.total_cost_per_unit|floatformat:2 }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500 dark:text-slate-400">Profit Margin</span>
+          <span class="{% if p.profit_margin > 0 %}text-emerald-600{% else %}text-red-500{% endif %} font-bold">{{ p.profit_margin|floatformat:1 }}%</span>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if not products %}
+  <div class="text-center py-20 text-slate-400">
+    <p class="text-5xl mb-4">📦</p>
+    <p class="text-lg">No products found</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

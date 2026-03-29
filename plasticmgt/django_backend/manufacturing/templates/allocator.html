@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Material Allocator{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-8">
+  <div>
+    <h1 class="text-3xl font-bold">Material Allocator</h1>
+    <p class="text-slate-500 dark:text-slate-400 mt-1">Allocate raw materials to products and calculate production output</p>
+  </div>
+
+  <form method="post" class="space-y-6">
+    {% csrf_token %}
+
+    <!-- Material selection -->
+    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 space-y-4">
+      <h2 class="text-lg font-semibold">1. Select Material & Quantity</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Raw Material</label>
+          <select name="material_id" required class="w-full px-3 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+            <option value="">Select material...</option>
+            {% for m in materials %}
+            <option value="{{ m.id }}" {% if selected_material == m.id|slugify %}selected{% endif %}>{{ m.name }} ({{ m.available_quantity|floatformat:0 }} {{ m.unit }} available — ${{ m.cost_per_unit }}/{{ m.unit }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Total Quantity (kg)</label>
+          <input type="number" name="total_quantity" step="0.01" min="0" value="{{ total_quantity|default:'' }}" required
+                 class="w-full px-3 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                 placeholder="e.g. 500">
+        </div>
+      </div>
+    </div>
+
+    <!-- Product allocations -->
+    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 space-y-4">
+      <h2 class="text-lg font-semibold">2. Allocate to Products</h2>
+      <div class="space-y-3">
+        {% for p in products %}
+        <div class="flex items-center gap-4">
+          <span class="text-2xl w-10 text-center">{{ p.image }}</span>
+          <span class="flex-1 text-sm font-medium">{{ p.name }} <span class="text-slate-400">({{ p.material_per_unit }} kg/unit)</span></span>
+          <input type="number" name="alloc_{{ p.id }}" step="0.01" min="0" value="{{ allocations|default_if_none:'' }}"
+                 class="w-28 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-sm focus:ring-2 focus:ring-blue-500 outline-none text-right"
+                 placeholder="0 kg">
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="flex gap-3">
+      <button type="submit" name="action" value="calculate" class="px-8 py-3 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-xl transition shadow-sm">
+        Calculate Allocation
+      </button>
+  {% if saved %}
+  <div class="bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-700 rounded-xl p-4 flex items-center gap-3 text-emerald-700 dark:text-emerald-300">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    <span class="font-medium">Successfully saved to Production Log!</span>
+    <a href="/production-log/" class="ml-auto text-sm underline hover:no-underline">View Log →</a>
+  </div>
+  {% endif %}
+
+  {% if results %}
+      <button type="submit" name="action" value="save" class="px-8 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-xl transition shadow-sm flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Save to Production Log
+      </button>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if results %}
+  <!-- Results -->
+  <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
+    <div class="p-5 border-b border-slate-200 dark:border-slate-700">
+      <h2 class="text-lg font-semibold">Allocation Results</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 dark:bg-slate-700/50 text-left">
+          <tr>
+            <th class="px-5 py-3 font-medium">Product</th>
+            <th class="px-5 py-3 font-medium text-right">Material Used</th>
+            <th class="px-5 py-3 font-medium text-right">Units Produced</th>
+            <th class="px-5 py-3 font-medium text-right">Waste</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+          {% for r in results.allocations %}
+          <tr>
+            <td class="px-5 py-3 font-medium">{{ r.productImage }} {{ r.productName }}</td>
+            <td class="px-5 py-3 text-right">{{ r.materialUsed }} kg</td>
+            <td class="px-5 py-3 text-right font-semibold">{{ r.unitsProduced }}</td>
+            <td class="px-5 py-3 text-right text-amber-600">{{ r.waste }} kg</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="p-5 border-t border-slate-200 dark:border-slate-700 grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+      <div>
+        <p class="text-slate-500 dark:text-slate-400">Total Material</p>
+        <p class="font-bold text-lg">{{ results.summary.totalMaterial }} kg</p>
+      </div>
+      <div>
+        <p class="text-slate-500 dark:text-slate-400">Allocated</p>
+        <p class="font-bold text-lg">{{ results.summary.totalAllocated }} kg</p>
+      </div>
+      <div>
+        <p class="text-slate-500 dark:text-slate-400">Remaining</p>
+        <p class="font-bold text-lg text-amber-600">{{ results.summary.remaining }} kg</p>
+      </div>
+      <div>
+        <p class="text-slate-500 dark:text-slate-400">Material Cost</p>
+        <p class="font-bold text-lg">${{ results.summary.totalMaterialCost }}</p>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

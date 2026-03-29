@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PlastiFlow - {% block title %}Dashboard{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            surface: { light: '#f8fafc', dark: '#0f172a' },
+            sidebar: { light: '#1e293b', dark: '#020617' },
+            card: { light: '#ffffff', dark: '#1e293b' },
+            accent: '#3b82f6',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .nav-link { transition: background 0.15s, color 0.15s; }
+    .nav-link:hover { background: rgba(59,130,246,0.15); }
+    .nav-link.active { background: rgba(59,130,246,0.2); color: #60a5fa; }
+  </style>
+  <script>
+    // Dark mode toggle
+    if (localStorage.getItem('theme') === 'dark' ||
+        (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    }
+  </script>
+</head>
+<body class="h-full bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100">
+  <div class="flex h-full">
+    <!-- Sidebar -->
+    <aside class="hidden lg:flex flex-col w-64 bg-slate-800 dark:bg-slate-950 text-white min-h-screen">
+      <div class="p-6 border-b border-slate-700">
+        <h1 class="text-xl font-bold tracking-tight">🏭 PlastiFlow</h1>
+        <p class="text-xs text-slate-400 mt-1">Manufacturing ERP</p>
+      </div>
+      <nav class="flex-1 p-4 space-y-1">
+        <a href="{% url 'page_dashboard' %}" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium {% if active_page == 'dashboard' %}active{% endif %}">
+          <span>📊</span> Dashboard
+        </a>
+        <a href="{% url 'page_products' %}" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium {% if active_page == 'products' %}active{% endif %}">
+          <span>📦</span> Products
+        </a>
+        <a href="{% url 'page_allocator' %}" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium {% if active_page == 'allocator' %}active{% endif %}">
+          <span>⚙️</span> Material Allocator
+        </a>
+        <a href="{% url 'page_accounting' %}" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium {% if active_page == 'accounting' %}active{% endif %}">
+          <span>💰</span> Accounting
+        </a>
+        <a href="{% url 'page_production_log' %}" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium {% if active_page == 'production_log' %}active{% endif %}">
+          <span>📋</span> Production Log
+        </a>
+      </nav>
+      <div class="p-4 border-t border-slate-700">
+        <button onclick="toggleTheme()" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-slate-700 transition">
+          <span id="theme-icon">🌙</span> Toggle Theme
+        </button>
+      </div>
+    </aside>
+
+    <!-- Mobile header -->
+    <div class="lg:hidden fixed top-0 left-0 right-0 z-50 bg-slate-800 dark:bg-slate-950 text-white px-4 py-3 flex items-center justify-between">
+      <h1 class="text-lg font-bold">🏭 PlastiFlow</h1>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleTheme()" class="p-2 rounded-lg hover:bg-slate-700">🌙</button>
+        <button onclick="document.getElementById('mobile-nav').classList.toggle('hidden')" class="p-2 rounded-lg hover:bg-slate-700">☰</button>
+      </div>
+    </div>
+    <div id="mobile-nav" class="hidden lg:hidden fixed top-14 left-0 right-0 z-40 bg-slate-800 dark:bg-slate-950 text-white p-4 space-y-1 shadow-xl">
+      <a href="{% url 'page_dashboard' %}" class="nav-link block px-3 py-2.5 rounded-lg text-sm {% if active_page == 'dashboard' %}active{% endif %}">📊 Dashboard</a>
+      <a href="{% url 'page_products' %}" class="nav-link block px-3 py-2.5 rounded-lg text-sm {% if active_page == 'products' %}active{% endif %}">📦 Products</a>
+      <a href="{% url 'page_allocator' %}" class="nav-link block px-3 py-2.5 rounded-lg text-sm {% if active_page == 'allocator' %}active{% endif %}">⚙️ Material Allocator</a>
+      <a href="{% url 'page_accounting' %}" class="nav-link block px-3 py-2.5 rounded-lg text-sm {% if active_page == 'accounting' %}active{% endif %}">💰 Accounting</a>
+      <a href="{% url 'page_production_log' %}" class="nav-link block px-3 py-2.5 rounded-lg text-sm {% if active_page == 'production_log' %}active{% endif %}">📋 Production Log</a>
+    </div>
+
+    <!-- Main content -->
+    <main class="flex-1 overflow-y-auto lg:p-8 p-4 pt-20 lg:pt-8">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>
